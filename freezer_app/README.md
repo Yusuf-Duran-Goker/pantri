@@ -17,13 +17,15 @@ flutter run
 
 - `lib/domain`: plain Dart. Days, foods and their best-by times, models.
 - `lib/data`: the Drift database and `FreezerRepository`, the only way in.
+- `lib/services`: the phone's notifications and file screen.
 - `lib/core/providers.dart`: Riverpod providers for the screens.
 - `lib/features`: one file per screen or sheet.
 - `lib/ui`: colors, text styles, buttons, and the penguin and food drawings.
 
 Import Material from `package:material_ui`, as Flutter 3.50 projects do.
 
-The list is stored only on the phone.
+The list is stored only on the phone. The user can save it as a file, see
+`lib/data/backup.dart`.
 
 ## Changing a table
 

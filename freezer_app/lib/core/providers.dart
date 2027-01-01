@@ -7,7 +7,11 @@ import 'package:freezer_app/data/freezer_repository.dart';
 import 'package:freezer_app/domain/day.dart';
 import 'package:freezer_app/domain/food.dart';
 import 'package:freezer_app/domain/models.dart';
+import 'package:freezer_app/domain/reminder.dart';
 import 'package:freezer_app/domain/wording.dart';
+import 'package:freezer_app/services/backup_files.dart';
+import 'package:freezer_app/services/reminders.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -63,6 +67,63 @@ final currentFreezerProvider = Provider<Freezer?>((ref) {
       freezers.firstOrNull;
 });
 
+/// Read from the phone before the first screen, see `main.dart`.
+final preferencesProvider = Provider<SharedPreferencesWithCache>(
+  (ref) => throw UnimplementedError('main() provides it'),
+);
+
+typedef Settings = ({bool reminder, bool reactions});
+
+final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(
+  SettingsNotifier.new,
+);
+
+class SettingsNotifier extends Notifier<Settings> {
+  static const _reminder = 'weeklyReminder';
+  static const _reactions = 'penguinReactions';
+  static const keys = {_reminder, _reactions};
+
+  @override
+  Settings build() {
+    final saved = ref.watch(preferencesProvider);
+    return (
+      reminder: saved.getBool(_reminder) ?? false,
+      reactions: saved.getBool(_reactions) ?? true,
+    );
+  }
+
+  Future<void> setReminder(bool on) {
+    state = (reminder: on, reactions: state.reactions);
+    return ref.read(preferencesProvider).setBool(_reminder, on);
+  }
+
+  Future<void> setReactions(bool on) {
+    state = (reminder: state.reminder, reactions: on);
+    return ref.read(preferencesProvider).setBool(_reactions, on);
+  }
+}
+
+final backupFilesProvider = Provider<BackupFiles>((ref) => PhoneBackupFiles());
+
+final remindersProvider = Provider<Reminders>((ref) => PhoneReminders());
+
+/// What the next weekly reminder will say. Null when no food is listed.
+final reminderTextProvider = Provider<ReminderText?>(
+  (ref) => reminderText(ref.watch(itemsProvider).value ?? const []),
+);
+
+/// Keeps the phone's reminder in step with the switch and the list, for as
+/// long as the app watches it.
+final reminderSyncProvider = Provider<void>((ref) {
+  if (!ref.watch(itemsProvider.select((items) => items.hasValue))) return;
+  // A new day is also when a traveler's time zone is noticed.
+  ref.watch(todayProvider);
+  final on = ref.watch(settingsProvider.select((s) => s.reminder));
+  final text = on ? ref.watch(reminderTextProvider) : null;
+  final reminders = ref.watch(remindersProvider);
+  unawaited(text == null ? reminders.cancel() : reminders.schedule(text));
+});
+
 /// What the penguin is doing.
 typedef PenguinState = ({FoodArt? gift, int hops});
 
@@ -75,13 +136,19 @@ class PenguinReactions extends Notifier<PenguinState> {
   PenguinState build() => (gift: null, hops: 0);
 
   /// Food went in: the penguin takes it, hops and smiles.
-  void receive(FoodArt art) => state = (gift: art, hops: state.hops + 1);
+  void receive(FoodArt art) {
+    if (_on) state = (gift: art, hops: state.hops + 1);
+  }
 
   /// Food was eaten: one hop.
-  void hop() => state = (gift: null, hops: state.hops + 1);
+  void hop() {
+    if (_on) state = (gift: null, hops: state.hops + 1);
+  }
 
   /// Back to holding the food to eat first.
   void settle() => state = (gift: null, hops: state.hops);
+
+  bool get _on => ref.read(settingsProvider).reactions;
 }
 
 /// The last change that can still be undone, for a few seconds.

@@ -233,7 +233,14 @@ enum Glyph {
   fork('M8 3v5a4 4 0 0 0 8 0V3M12 3v18'),
   minus('M5 12h14'),
   plus('M12 5v14M5 12h14'),
-  pencil('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4');
+  pencil('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'),
+  next('M9 5l7 7-7 7'),
+  save('M12 3v12M6 10l6 6 6-6M4 21h16'),
+  open('M12 16V4M6 9l6-6 6 6M4 21h16'),
+  settings(
+    'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 .01 0'
+    'M8 14.5a2.5 2.5 0 1 0 .01 0',
+  );
 
   const Glyph(this.data);
 

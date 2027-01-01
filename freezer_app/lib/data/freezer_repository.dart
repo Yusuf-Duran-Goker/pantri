@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:freezer_app/data/app_database.dart';
+import 'package:freezer_app/data/backup.dart';
 import 'package:freezer_app/domain/day.dart';
 import 'package:freezer_app/domain/food.dart';
 import 'package:freezer_app/domain/models.dart';
@@ -135,6 +136,31 @@ class FreezerRepository {
       return;
     }
     await _insert(removal.item, packs: removal.packs);
+  });
+
+  // Backup
+
+  Future<Backup> makeBackup() => _db.transaction(
+    () async => Backup(
+      savedAt: _now(),
+      freezers: await (_db.select(
+        _db.freezers,
+      )..orderBy([(f) => OrderingTerm.asc(f.rowId)])).get(),
+      items: await (_db.select(
+        _db.frozenItems,
+      )..orderBy([(i) => OrderingTerm.asc(i.rowId)])).get(),
+    ),
+  );
+
+  /// Replaces the whole list. If any of it fails, the old list stays.
+  Future<void> restore(Backup backup) => _db.transaction(() async {
+    await _db.delete(_db.frozenItems).go();
+    await _db.delete(_db.freezers).go();
+    await _db.batch((batch) {
+      batch
+        ..insertAll(_db.freezers, backup.freezers)
+        ..insertAll(_db.frozenItems, backup.items);
+    });
   });
 
   Future<Removal?> _takeOut(String id, int Function(int packs) count) =>

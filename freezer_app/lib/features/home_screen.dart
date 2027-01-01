@@ -7,6 +7,7 @@ import 'package:freezer_app/domain/wording.dart';
 import 'package:freezer_app/features/add_sheet.dart';
 import 'package:freezer_app/features/freezers_screen.dart';
 import 'package:freezer_app/features/item_screen.dart';
+import 'package:freezer_app/features/settings_screen.dart';
 import 'package:freezer_app/ui/buttons.dart';
 import 'package:freezer_app/ui/drawings.dart';
 import 'package:freezer_app/ui/theme.dart';
@@ -127,67 +128,91 @@ class _Header extends ConsumerWidget {
         : '${packs(first.packs)}, '
               '${inSentence(bestFor(first.daysLeft(ref.watch(todayProvider))))}';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      // The settings icon, not its touch area, lines up with the edge.
+      padding: const EdgeInsets.only(left: 20, right: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Pressable(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const FreezersScreen()),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 4,
-                children: [
-                  Flexible(
-                    child: Text(
-                      freezer.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.button,
-                    ),
-                  ),
-                  const LineIcon(Glyph.down, size: 20),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.title.copyWith(
-                          fontSize: title.length > 25 ? 27 : 34,
-                        ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Pressable(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const FreezersScreen(),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(subtitle),
-                  ],
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              freezer.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyles.button,
+                            ),
+                          ),
+                          const LineIcon(Glyph.down, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              if (first != null)
-                PillButton(
-                  'Ate one',
-                  onPressed: () =>
-                      ref.read(undoProvider.notifier).eatOne(first),
-                  color: Palette.night,
-                  textColor: Palette.white,
+              RoundButton(
+                Glyph.settings,
+                label: 'Settings',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SettingsScreen(),
+                  ),
                 ),
+              ),
             ],
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyles.title.copyWith(
+                            fontSize: title.length > 25 ? 27 : 34,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(subtitle),
+                    ],
+                  ),
+                ),
+                if (first != null)
+                  PillButton(
+                    'Ate one',
+                    onPressed: () =>
+                        ref.read(undoProvider.notifier).eatOne(first),
+                    color: Palette.night,
+                    textColor: Palette.white,
+                  ),
+              ],
+            ),
           ),
         ],
       ),

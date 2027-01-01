@@ -23,30 +23,7 @@ class FreezersScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  RoundButton(
-                    Glyph.back,
-                    label: 'Back',
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Semantics(
-                      header: true,
-                      child: const Text(
-                        'Your freezers',
-                        style: TextStyles.title,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const ScreenTitle('Your freezers'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -260,34 +237,15 @@ class _FreezerSheetState extends ConsumerState<_FreezerSheet> {
         .fold(0, (sum, item) => sum + item.packs);
     final sure =
         count == 0 ||
-        await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                backgroundColor: Palette.white,
-                title: Text(
-                  'Delete ${freezer.name}?',
-                  style: TextStyles.listTitle.copyWith(color: Palette.night),
-                ),
-                content: Text(
-                  'The ${packs(count)} listed in it will be deleted too. This '
-                  'cannot be undone.',
-                  style: TextStyles.body.copyWith(color: Palette.night),
-                ),
-                actions: [
-                  PillButton(
-                    'Keep it',
-                    color: Palette.lilac,
-                    onPressed: () => Navigator.of(context).pop(false),
-                  ),
-                  PillButton(
-                    'Delete',
-                    color: Palette.coral,
-                    onPressed: () => Navigator.of(context).pop(true),
-                  ),
-                ],
-              ),
-            ) ==
-            true;
+        await confirm(
+          context,
+          title: 'Delete ${freezer.name}?',
+          text:
+              'The ${packs(count)} listed in it will be deleted too. This '
+              'cannot be undone.',
+          no: 'Keep it',
+          yes: 'Delete',
+        );
     if (!sure || !mounted) return;
     // An undo for food of this freezer would have nowhere to go back to.
     ref.read(undoProvider.notifier).dismiss();

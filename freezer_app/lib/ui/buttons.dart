@@ -128,3 +128,69 @@ class RoundButton extends StatelessWidget {
     ),
   );
 }
+
+/// The top of every screen but home: the way back, then the title.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        RoundButton(
+          Glyph.back,
+          label: 'Back',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Semantics(
+            header: true,
+            child: Text(text, style: TextStyles.title),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Asks before something that cannot be undone. True only for [yes].
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String no,
+  required String yes,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Palette.white,
+        title: Text(
+          title,
+          style: TextStyles.listTitle.copyWith(color: Palette.night),
+        ),
+        content: Text(
+          text,
+          style: TextStyles.body.copyWith(color: Palette.night),
+        ),
+        actions: [
+          PillButton(
+            no,
+            color: Palette.lilac,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          PillButton(
+            yes,
+            color: Palette.coral,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    ) ??
+    false;

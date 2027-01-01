@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   material_ui: ^1.1.0
+  path_parsing: ^1.1.0
   uuid: ^4.7.0
 
 dev_dependencies:
@@ -24,3 +25,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/Figtree-OFL.txt
+    - assets/fonts/Grandstander-OFL.txt
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree.ttf
+    - family: Grandstander
+      fonts:
+        - asset: assets/fonts/Grandstander.ttf
